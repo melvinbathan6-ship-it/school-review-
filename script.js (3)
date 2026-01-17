@@ -1,0 +1,91 @@
+/* SPCK VERSION WITH LOCAL STORAGE */
+
+const app = document.getElementById("app");
+let user = localStorage.getItem("user") || null;
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+function saveData() {
+  localStorage.setItem("posts", JSON.stringify(posts));
+  localStorage.setItem("user", user);
+}
+
+function renderLogin() {
+  app.innerHTML = `
+    <div class="card">
+      <h2>📘 School Review Hub</h2>
+      <input id="name" placeholder="Enter your name (hal. Juan D.)" />
+      <button onclick="login()">Login / Enter</button>
+      <p>Para sa high school students only</p>
+    </div>
+  `;
+}
+
+function login() {
+  const name = document.getElementById("name").value;
+  if (!name) return;
+  user = name;
+  saveData();
+  renderApp();
+}
+
+function logout() {
+  localStorage.clear();
+  location.reload();
+}
+
+function renderApp() {
+  app.innerHTML = `
+    <h1 style="text-align:center;">📚 School Review Hub</h1>
+    <p style="text-align:center;">Welcome, <b>${user}</b></p>
+    <button onclick="logout()">Logout</button>
+
+    <div class="card">
+      <select id="category">
+        <option>Reviewer</option>
+        <option>Announcement</option>
+        <option>Question</option>
+        <option>Rant</option>
+      </select>
+
+      <textarea id="content"
+        placeholder="Mag-post ng reviewer o anything about school..."></textarea>
+      <button onclick="addPost()">Post</button>
+    </div>
+
+    ${posts.map(post => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;">
+          <span>👤 ${post.author}</span>
+          <span>🏷️ ${post.category}</span>
+        </div>
+        <p>${post.text}</p>
+        <div class="actions">
+          <span>👍 Like</span>
+          <span>💬 Comment</span>
+          <span>🔖 Save</span>
+        </div>
+      </div>
+    `).join("")}
+  `;
+}
+
+function addPost() {
+  const text = document.getElementById("content").value;
+  const category = document.getElementById("category").value;
+  if (!text) return;
+
+  posts.unshift({
+    author: user,
+    category,
+    text
+  });
+
+  saveData();
+  renderApp();
+}
+
+if (user) {
+  renderApp();
+} else {
+  renderLogin();
+}
